@@ -243,12 +243,13 @@ export const SocialsSection = memo(function SocialsSection({
           const icon = SOCIAL_ICONS[item.id] ?? SOCIAL_ICONS.discord;
 
           if (item.kind === 'link') {
+            const isMailto = item.href.startsWith('mailto:');
             return (
               <a
                 key={item.id}
                 href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={isMailto ? undefined : '_blank'}
+                rel={isMailto ? undefined : 'noopener noreferrer'}
                 aria-label={`${item.label} (${item.handle}) ${item.actionLabel[language]}`}
                 data-spotlight={isSpotlight ? 'true' : 'false'}
                 className={cn(

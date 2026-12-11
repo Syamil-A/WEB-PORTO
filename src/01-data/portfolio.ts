@@ -24,7 +24,7 @@ export type {
 };
 
 export interface SocialLinkItem {
-  id: 'github' | 'instagram';
+  id: 'email' | 'github' | 'instagram';
   kind: 'link';
   label: string;
   handle: string;
@@ -33,7 +33,7 @@ export interface SocialLinkItem {
 }
 
 export interface SocialCopyItem {
-  id: 'discord' | 'email';
+  id: 'discord';
   kind: 'copy';
   label: string;
   handle: string;
@@ -248,22 +248,11 @@ export const PORTFOLIO_DATA = {
     items: [
       {
         id: 'email',
-        kind: 'copy',
+        kind: 'link',
         label: 'Email',
         handle: emailAddress,
-        copyValue: emailAddress,
-        actionLabel: { id: 'Salin', en: 'Copy', fr: 'Copier' },
-        copiedLabel: { id: 'Disalin', en: 'Copied', fr: 'Copié' },
-        copiedAnnouncement: {
-          id: `Alamat email ${emailAddress} berhasil disalin`,
-          en: `Email address ${emailAddress} copied to clipboard`,
-          fr: `Adresse e-mail ${emailAddress} copiée dans le presse-papiers`,
-        },
-        failedLabel: {
-          id: `Salin manual: ${emailAddress}`,
-          en: `Copy manually: ${emailAddress}`,
-          fr: `Copiez manuellement : ${emailAddress}`,
-        },
+        href: `mailto:${emailAddress}`,
+        actionLabel: { id: 'Kirim pesan', en: 'Send message', fr: 'Envoyer' },
       },
       {
         id: 'github',
@@ -502,9 +491,9 @@ export const PORTFOLIO_DATA = {
     },
     socialNotes: {
       email: {
-        id: `Email (${emailAddress}): jalur paling rapi buat kolaborasi atau keperluan formal. Klik langsung untuk salin.`,
-        en: `Email (${emailAddress}): cleanest channel for collaborations or formal inquiries. Click to copy.`,
-        fr: `E-mail (${emailAddress}) : le meilleur canal pour collaborer ou écrire directement. Clique pour copier.`,
+        id: `Email (${emailAddress}): jalur paling rapi buat kolaborasi atau keperluan formal. Klik langsung untuk kirim pesan.`,
+        en: `Email (${emailAddress}): cleanest channel for collaborations or formal inquiries. Click to send a message.`,
+        fr: `E-mail (${emailAddress}) : le meilleur canal pour collaborer ou écrire directement. Clique pour envoyer un message.`,
       },
       github: {
         id: `GitHub (${SOSIAL.github.username}): tempat semua kode proyek seperti MONETA dan eksperimen web Syamil dipublikasikan.`,
