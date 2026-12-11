@@ -172,9 +172,8 @@ export const PROYEK: ProjectItem[] = [
       en: 'Ahsan Syamil interactive portfolio home view in dark mode',
       fr: 'Aperçu de la page d’accueil du portfolio interactif d’Ahsan Syamil en mode sombre',
     },
-    // Ganti dengan URL live domain .cv kamu saat sudah online
-    liveUrl: 'https://syamil.cv',
-    repoUrl: 'https://github.com/Syamil-A',
+    liveUrl: 'https://shsyamil.cv',
+    repoUrl: 'https://github.com/Syamil-A/WEB-PORTO',
   },
   {
     id: 'project-03',
@@ -196,9 +195,8 @@ export const PROYEK: ProjectItem[] = [
 ];
 
 export const SOSIAL = {
-  // Ganti dengan alamat email domain .cv asli kamu
   email: {
-    address: 'hi@syamil.cv',
+    address: 'hi@shsyamil.cv',
   },
   github: {
     username: 'Syamil-A',
