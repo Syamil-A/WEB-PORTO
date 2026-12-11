@@ -251,7 +251,7 @@ export const PORTFOLIO_DATA = {
         kind: 'link',
         label: 'Email',
         handle: emailAddress,
-        href: `mailto:${emailAddress}`,
+        href: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emailAddress)}`,
         actionLabel: { id: 'Kirim pesan', en: 'Send message', fr: 'Envoyer' },
       },
       {
