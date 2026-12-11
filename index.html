@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ahsan Syamil | Aspiring Developer</title>
+    <meta
+      name="description"
+      content="Portfolio pribadi Ahsan Syamil, Aspiring Developer dari Indonesia yang membangun antarmuka web modern dan interaktif."
+    />
+    <meta name="theme-color" content="#F8F5F0" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Ahsan Syamil | Aspiring Developer" />
+    <meta
+      property="og:description"
+      content="Portfolio pribadi Ahsan Syamil, Aspiring Developer dari Indonesia yang membangun antarmuka web modern dan interaktif."
+    />
+    <meta property="og:image" content="./images/og-cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Ahsan Syamil | Aspiring Developer, Frontend & Web Interaktif"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ahsan Syamil | Aspiring Developer" />
+    <meta
+      name="twitter:description"
+      content="Portfolio pribadi Ahsan Syamil, Aspiring Developer dari Indonesia."
+    />
+    <meta name="twitter:image" content="./images/og-cover.png" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236E1F2F'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='15' fill='%23F8F5F0'%3EAS%3C/text%3E%3C/svg%3E"
+    />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        try {
+          var theme = null;
+          var lang = null;
+          var raw = localStorage.getItem('ahsan-syamil-prefs:v1');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && (parsed.theme === 'dark' || parsed.theme === 'light')) theme = parsed.theme;
+            if (parsed && (parsed.language === 'id' || parsed.language === 'en' || parsed.language === 'fr')) lang = parsed.language;
+          } else {
+            theme = localStorage.getItem('ahsan-syamil-theme');
+            lang = localStorage.getItem('ahsan-syamil-lang');
+          }
+          if (theme === 'dark') {
+            root.setAttribute('data-theme', 'dark');
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute('content', '#1B1416');
+          }
+          if (lang === 'en' || lang === 'fr') {
+            root.lang = lang;
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/04-core/main.tsx"></script>
+  </body>
+</html>
