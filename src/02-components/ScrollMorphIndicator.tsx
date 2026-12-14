@@ -30,8 +30,8 @@ interface LeapVector {
   dy: number;
 }
 
-const LEAP_IMPACT_MS = 350;
-const LEAP_TOTAL_MS = 490;
+const LEAP_IMPACT_MS = 320;
+const LEAP_TOTAL_MS = 420;
 
 const DOWN_ARROW_ICON = (
   <svg
@@ -81,8 +81,9 @@ export const ScrollMorphIndicator = memo(function ScrollMorphIndicator({
   const lastNonceRef = useRef<number>(0);
   const prevSectionRef = useRef<NavSection>(activeSection);
 
-  const [phase, setPhase] = useState<'idle' | 'leaping' | 'docked'>('idle');
-  const phaseRef = useRef<'idle' | 'leaping' | 'docked'>('idle');
+  const initialPhase = activeSection === 'home' ? 'idle' : 'docked';
+  const [phase, setPhase] = useState<'idle' | 'leaping' | 'docked'>(initialPhase);
+  const phaseRef = useRef<'idle' | 'leaping' | 'docked'>(initialPhase);
   const [leapVector, setLeapVector] = useState<LeapVector>({
     dx: 0,
     dy: -640,
@@ -133,7 +134,7 @@ export const ScrollMorphIndicator = memo(function ScrollMorphIndicator({
       return;
     }
 
-    if (prefersReducedMotion() || phaseRef.current === 'docked') {
+    if (prefersReducedMotion() || phaseRef.current !== 'idle') {
       clearTimers();
       updatePhase('docked');
       onDockImpact(target);
@@ -171,7 +172,7 @@ export const ScrollMorphIndicator = memo(function ScrollMorphIndicator({
   return (
     <div
       className={cn(
-        'scroll-morph-anchor pointer-events-none fixed right-0 bottom-5 left-0 z-[55] flex justify-center px-4 sm:bottom-7',
+        'scroll-morph-anchor pointer-events-none fixed right-0 bottom-5 left-0 z-[45] flex justify-center px-4 sm:bottom-7',
         isHidden && 'scroll-morph-docked'
       )}
     >

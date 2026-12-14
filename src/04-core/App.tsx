@@ -418,6 +418,18 @@ export function App() {
       }
 
       const direction = event.deltaY > 0 ? 1 : -1;
+      const activeEl = sectionRefs.current[activeSectionRef.current];
+      if (activeEl) {
+        const rect = activeEl.getBoundingClientRect();
+        if (
+          (direction > 0 && rect.bottom > window.innerHeight + 8) ||
+          (direction < 0 && rect.top < -8)
+        ) {
+          resetWheelAccum();
+          return;
+        }
+      }
+
       const currentIdx = SECTION_INDEX_MAP.get(activeSectionRef.current) ?? 0;
       const nextIdx = currentIdx + direction;
 
@@ -883,10 +895,7 @@ export function App() {
                 aria-hidden="true"
                 className="hero-hairline-left h-px w-8 bg-hairline sm:w-12"
               />
-              <p
-                lang={language === 'id' ? 'en' : undefined}
-                className="hero-role-enter font-mono text-[11px] tracking-[0.02em] text-muted sm:text-xs"
-              >
+              <p className="hero-role-enter font-sans text-xs font-medium text-muted sm:text-sm">
                 {PORTFOLIO_DATA.identity.role[language]}
               </p>
               <span
@@ -904,7 +913,7 @@ export function App() {
           ref={(el) => {
             sectionRefs.current.about = el;
           }}
-          className="folio-snap-section relative flex min-h-dvh w-full items-center justify-center px-5 pt-24 pb-32 sm:px-10 sm:pb-24 lg:px-14"
+          className="folio-snap-section relative flex min-h-dvh w-full items-center justify-center px-5 pt-24 pb-24 sm:px-10 lg:px-14"
         >
           <AboutSection
             language={language}
@@ -937,7 +946,7 @@ export function App() {
           ref={(el) => {
             sectionRefs.current.socials = el;
           }}
-          className="folio-snap-section relative flex min-h-dvh w-full items-center justify-center px-5 pt-24 pb-32 sm:px-10 sm:pb-24 lg:px-14"
+          className="folio-snap-section relative flex min-h-dvh w-full items-center justify-center px-5 pt-24 pb-24 sm:px-10 lg:px-14"
         >
           <SocialsSection
             language={language}
@@ -966,6 +975,7 @@ export function App() {
         language={language}
         isModalOpen={easterEggOpen}
         activeProject={activeProject}
+        totalProjects={PORTFOLIO_DATA.projectsSection.items.length}
         onHomeWave={handleHomeWave}
         onSpotlightSkill={setHighlightedSkill}
         onNextProject={handleMascotNextProject}

@@ -146,7 +146,7 @@ const ProjectCardVisual = memo(function ProjectCardVisual({
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-4 bottom-4 inline-flex items-center gap-2 rounded-[8px] border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3 py-1.5 font-mono text-[11px] tracking-[0.02em] text-[var(--glass-ink-primary)] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+            className="pointer-events-none absolute right-4 bottom-4 inline-flex items-center gap-2 rounded-[8px] border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3 py-1.5 font-sans text-xs font-medium text-[var(--glass-ink-primary)] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
           >
             <span>
               {PORTFOLIO_DATA.projectsSection.liveLinkLabel[language]}{' '}
@@ -174,7 +174,7 @@ const ProjectCardVisual = memo(function ProjectCardVisual({
   return (
     <div className="editorial-specimen-plate flex size-full flex-col justify-between p-4 sm:p-8">
       <div className="flex items-center justify-between gap-3">
-        <span className="font-mono text-[11px] tracking-[0.02em] text-[var(--glass-ink-accent)] sm:text-xs">
+        <span className="font-sans text-xs font-medium text-[var(--glass-ink-accent)]">
           {PORTFOLIO_DATA.projectsSection.previewPlateLabel[language]}
         </span>
         <span
@@ -217,6 +217,7 @@ export const ProjectsShowcase = memo(function ProjectsShowcase({
 }: ProjectsShowcaseProps) {
   const projects = PORTFOLIO_DATA.projectsSection.items;
   const total = projects.length;
+  const hasMultiple = total > 1;
   const [slideIndex, setSlideIndex] = useState(0);
   const slideIndexRef = useRef(0);
   const [direction, setDirection] = useState<'enter' | 'next' | 'prev'>('enter');
@@ -315,7 +316,7 @@ export const ProjectsShowcase = memo(function ProjectsShowcase({
   );
 
   useEffect(() => {
-    if (!isActive) return;
+    if (!isActive || !hasMultiple) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       const activeTag = document.activeElement?.tagName;
@@ -336,15 +337,17 @@ export const ProjectsShowcase = memo(function ProjectsShowcase({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [goNext, goPrev, isActive]);
+  }, [goNext, goPrev, hasMultiple, isActive]);
 
   const handleTouchStart = (event: TouchEvent<HTMLElement>) => {
+    if (!hasMultiple) return;
     const touch = event.touches[0];
     if (!touch) return;
     touchStartRef.current = { x: touch.clientX, y: touch.clientY };
   };
 
   const handleTouchEnd = (event: TouchEvent<HTMLElement>) => {
+    if (!hasMultiple) return;
     const start = touchStartRef.current;
     touchStartRef.current = null;
     const touch = event.changedTouches[0];
@@ -393,29 +396,36 @@ export const ProjectsShowcase = memo(function ProjectsShowcase({
 
   return (
     <div
-      role="region"
-      aria-label={PORTFOLIO_DATA.projectsSection.carouselLabel[language]}
-      aria-roledescription="carousel"
+      role={hasMultiple ? 'region' : undefined}
+      aria-label={hasMultiple ? PORTFOLIO_DATA.projectsSection.carouselLabel[language] : undefined}
+      aria-roledescription={hasMultiple ? 'carousel' : undefined}
       data-visible={isActive ? 'true' : 'false'}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      className="section-reveal relative flex min-h-dvh w-full flex-col justify-between px-5 pt-[92px] pb-[124px] sm:px-10 sm:pt-[108px] sm:pb-[72px] lg:px-14 lg:pt-[104px] lg:pb-[76px]"
+      onTouchStart={hasMultiple ? handleTouchStart : undefined}
+      onTouchEnd={hasMultiple ? handleTouchEnd : undefined}
+      className="section-reveal relative flex min-h-dvh w-full flex-col justify-between px-5 pt-[92px] pb-20 sm:px-10 sm:pt-[104px] sm:pb-16 lg:px-14 lg:pt-[104px] lg:pb-[76px]"
     >
-      <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {slideAnnouncement}
-      </p>
+      {hasMultiple ? (
+        <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {slideAnnouncement}
+        </p>
+      ) : null}
 
       {/* Main Editorial Showcase Area */}
       <div className="mx-auto flex w-full max-w-[1240px] flex-1 items-center py-4 sm:py-6">
         <div
-          role="group"
-          aria-roledescription="slide"
-          aria-label={`${activeProject.index} / ${totalLabel}`}
+          role={hasMultiple ? 'group' : undefined}
+          aria-roledescription={hasMultiple ? 'slide' : undefined}
+          aria-label={hasMultiple ? `${activeProject.index} / ${totalLabel}` : undefined}
           className="grid w-full grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-12"
         >
           {/* Left: Layered 3D CardSwap Folio Deck (React Bits CardSwap + 21st.dev CardStack) */}
           <div className="lg:col-span-7">
-            <div className="card-swap-stage relative w-full pt-5 pr-5 sm:pt-9 sm:pr-10">
+            <div
+              className={cn(
+                'card-swap-stage relative w-full',
+                hasMultiple && 'pt-5 pr-5 sm:pt-9 sm:pr-10'
+              )}
+            >
               <div className="relative aspect-[16/9] w-full sm:aspect-[16/10]">
                 {projects.map((item, idx) => {
                   const slot = (idx - slideIndex + total) % total;
@@ -507,6 +517,35 @@ export const ProjectsShowcase = memo(function ProjectsShowcase({
                 {activeProject.summary[language]}
               </p>
 
+              {activeProject.status === 'published' && activeProject.caseStudy ? (
+                <dl className="project-bf-3 mt-3 flex w-full max-w-[44ch] flex-col gap-1.5 border-t border-hairline/30 pt-3 text-left">
+                  <div className="flex flex-col gap-0.5">
+                    <dt className="font-sans text-xs font-semibold text-accent-text">
+                      {PORTFOLIO_DATA.projectsSection.caseStudyLabels.problem[language]}
+                    </dt>
+                    <dd className="text-xs leading-relaxed text-muted sm:text-[13px]">
+                      {activeProject.caseStudy.problem[language]}
+                    </dd>
+                  </div>
+                  <div className="flex flex-col gap-0.5">
+                    <dt className="font-sans text-xs font-semibold text-accent-text">
+                      {PORTFOLIO_DATA.projectsSection.caseStudyLabels.solution[language]}
+                    </dt>
+                    <dd className="text-xs leading-relaxed text-muted sm:text-[13px]">
+                      {activeProject.caseStudy.solution[language]}
+                    </dd>
+                  </div>
+                  <div className="flex flex-col gap-0.5">
+                    <dt className="font-sans text-xs font-semibold text-accent-text">
+                      {PORTFOLIO_DATA.projectsSection.caseStudyLabels.result[language]}
+                    </dt>
+                    <dd className="text-xs leading-relaxed text-muted sm:text-[13px]">
+                      {activeProject.caseStudy.result[language]}
+                    </dd>
+                  </div>
+                </dl>
+              ) : null}
+
               {/* Technology / Scope Badges */}
               <div className="project-bf-4 mt-4 flex flex-wrap items-center gap-2 sm:mt-5">
                 {activeProject.tags[language].map((tag) => (
@@ -576,79 +615,81 @@ export const ProjectsShowcase = memo(function ProjectsShowcase({
       </div>
 
       {/* Bottom Carousel Navigation Bar (clear of bottom-left mascot and bottom-right Easter Egg) */}
-      <div className="editorial-nav-enter mx-auto flex w-full max-w-[1240px] items-center justify-between gap-2 border-t border-hairline/45 pt-4 sm:gap-4 sm:pl-24 sm:pr-16">
-        <div className="flex items-center gap-2.5 sm:gap-5">
-          <div
-            aria-hidden="true"
-            className="hidden items-center font-mono text-xs tracking-[0.02em] text-ink tabular-nums sm:inline-flex"
-          >
-            <SlidingNumber value={slideIndex + 1} padLength={2} />
-            <span className="mx-1.5 text-muted">/</span>
-            <span className="text-muted">{totalLabel}</span>
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="hidden h-px w-24 overflow-hidden bg-hairline/40 sm:block"
-          >
+      {hasMultiple ? (
+        <div className="editorial-nav-enter mx-auto flex w-full max-w-[1240px] items-center justify-between gap-2 border-t border-hairline/45 pt-4 sm:gap-4 lg:pl-24 lg:pr-16">
+          <div className="flex items-center gap-2.5 sm:gap-5">
             <div
-              className="editorial-progress-bar size-full origin-left bg-accent-fill"
-              style={{ transform: `scaleX(${progressScale})` }}
-            />
+              aria-hidden="true"
+              className="hidden items-center font-mono text-xs tracking-[0.02em] text-ink tabular-nums sm:inline-flex"
+            >
+              <SlidingNumber value={slideIndex + 1} padLength={2} />
+              <span className="mx-1.5 text-muted">/</span>
+              <span className="text-muted">{totalLabel}</span>
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="hidden h-px w-24 overflow-hidden bg-hairline/40 sm:block"
+            >
+              <div
+                className="editorial-progress-bar size-full origin-left bg-accent-fill"
+                style={{ transform: `scaleX(${progressScale})` }}
+              />
+            </div>
+
+            <div
+              role="group"
+              aria-label={PORTFOLIO_DATA.projectsSection.slidePickerAria[language]}
+              className="flex items-center gap-1.5"
+            >
+              {projects.map((item, idx) => {
+                const selected = idx === slideIndex;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={selected ? 'true' : undefined}
+                    aria-label={`${item.index}: ${item.title[language]}`}
+                    onClick={() => goToIndex(idx)}
+                    className={cn(
+                      'hit-44 folio-btn inline-flex size-9 items-center justify-center rounded-full font-mono text-[11px] tabular-nums sm:size-10',
+                      selected
+                        ? 'bg-accent-fill font-semibold text-on-accent underline underline-offset-4'
+                        : 'border border-hairline/70 text-muted hover:border-accent-text hover:text-accent-text'
+                    )}
+                  >
+                    {item.index}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div
-            role="group"
-            aria-label={PORTFOLIO_DATA.projectsSection.slidePickerAria[language]}
-            className="flex items-center gap-1.5"
-          >
-            {projects.map((item, idx) => {
-              const selected = idx === slideIndex;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-current={selected ? 'true' : undefined}
-                  aria-label={`${item.index}: ${item.title[language]}`}
-                  onClick={() => goToIndex(idx)}
-                  className={cn(
-                    'hit-44 folio-btn inline-flex size-9 items-center justify-center rounded-full font-mono text-[11px] tabular-nums transition-colors duration-150 sm:size-10',
-                    selected
-                      ? 'bg-accent-fill font-semibold text-on-accent underline underline-offset-4'
-                      : 'border border-hairline/70 text-muted hover:border-accent-text hover:text-accent-text'
-                  )}
-                >
-                  {item.index}
-                </button>
-              );
-            })}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+            <Magnetic strength={0.26} maxOffset={5}>
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label={PORTFOLIO_DATA.projectsSection.prevSlideAria[language]}
+                className="hit-44 folio-btn inline-flex size-10 items-center justify-center rounded-full border border-interactive bg-surface/75 text-ink hover:border-accent-text hover:text-accent-text sm:size-11"
+              >
+                {CHEVRON_LEFT_ICON}
+              </button>
+            </Magnetic>
+
+            <Magnetic strength={0.26} maxOffset={5}>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label={PORTFOLIO_DATA.projectsSection.nextSlideAria[language]}
+                className="hit-44 folio-btn inline-flex size-10 items-center justify-center rounded-full border border-interactive bg-surface/75 text-ink hover:border-accent-text hover:text-accent-text sm:size-11"
+              >
+                {CHEVRON_RIGHT_ICON}
+              </button>
+            </Magnetic>
           </div>
         </div>
-
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-          <Magnetic strength={0.26} maxOffset={5}>
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label={PORTFOLIO_DATA.projectsSection.prevSlideAria[language]}
-              className="hit-44 folio-btn inline-flex size-10 items-center justify-center rounded-full border border-interactive bg-surface/75 text-ink hover:border-accent-text hover:text-accent-text sm:size-11"
-            >
-              {CHEVRON_LEFT_ICON}
-            </button>
-          </Magnetic>
-
-          <Magnetic strength={0.26} maxOffset={5}>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label={PORTFOLIO_DATA.projectsSection.nextSlideAria[language]}
-              className="hit-44 folio-btn inline-flex size-10 items-center justify-center rounded-full border border-interactive bg-surface/75 text-ink hover:border-accent-text hover:text-accent-text sm:size-11"
-            >
-              {CHEVRON_RIGHT_ICON}
-            </button>
-          </Magnetic>
-        </div>
-      </div>
+      ) : null}
     </div>
   );
 });

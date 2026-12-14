@@ -30,6 +30,11 @@ export interface SocialLinkItem {
   handle: string;
   href: string;
   actionLabel: Record<Language, string>;
+  copyValue?: string;
+  copyLabel?: Record<Language, string>;
+  copiedLabel?: Record<Language, string>;
+  copiedAnnouncement?: Record<Language, string>;
+  failedLabel?: Record<Language, string>;
 }
 
 export interface SocialCopyItem {
@@ -162,6 +167,16 @@ export const PORTFOLIO_DATA = {
       en: 'Filter technology category',
       fr: 'Filtrer la catégorie de compétences',
     },
+    skillsLegendAll: {
+      id: 'Semua',
+      en: 'All',
+      fr: 'Tout',
+    },
+    skillsCountStatus: {
+      id: (count: number) => `Menampilkan ${count} teknologi`,
+      en: (count: number) => `Showing ${count} technologies`,
+      fr: (count: number) => `${count} technologies affichées`,
+    },
     skillsLegendCore: {
       id: 'Utama',
       en: 'Core',
@@ -226,6 +241,11 @@ export const PORTFOLIO_DATA = {
       en: 'Next project',
       fr: 'Projet suivant',
     },
+    caseStudyLabels: {
+      problem: { id: 'Masalah', en: 'Problem', fr: 'Problème' },
+      solution: { id: 'Solusi', en: 'Solution', fr: 'Solution' },
+      result: { id: 'Hasil', en: 'Result', fr: 'Résultat' },
+    },
     items: PROYEK,
   },
 
@@ -251,8 +271,21 @@ export const PORTFOLIO_DATA = {
         kind: 'link',
         label: 'Email',
         handle: emailAddress,
-        href: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emailAddress)}`,
-        actionLabel: { id: 'Kirim pesan', en: 'Send message', fr: 'Envoyer' },
+        href: `mailto:${emailAddress}`,
+        actionLabel: { id: 'Kirim Email', en: 'Send Email', fr: 'Envoyer' },
+        copyValue: emailAddress,
+        copyLabel: { id: 'Salin', en: 'Copy', fr: 'Copier' },
+        copiedLabel: { id: 'Disalin', en: 'Copied', fr: 'Copié' },
+        copiedAnnouncement: {
+          id: `Alamat email ${emailAddress} berhasil disalin`,
+          en: `Email address ${emailAddress} copied to clipboard`,
+          fr: `Adresse e-mail ${emailAddress} copiée dans le presse-papiers`,
+        },
+        failedLabel: {
+          id: `Salin manual: ${emailAddress}`,
+          en: `Copy manually: ${emailAddress}`,
+          fr: `Copiez manuellement : ${emailAddress}`,
+        },
       },
       {
         id: 'github',
@@ -408,16 +441,16 @@ export const PORTFOLIO_DATA = {
       },
       projects: {
         id: [
-          'Slide 01 adalah MONETA, dashboard keuangan pribadi dengan grafik pengeluaran dan catat cepat Quick Chat.',
-          'Pakai tombol di bawah balon ini, panah keyboard, atau swipe layar untuk jelajahi proyek 01 sampai 03.',
+          'Proyek 01 adalah MONETA, dashboard keuangan pribadi dengan grafik pengeluaran dan catat cepat Quick Chat.',
+          'Klik tombol di bawah atau tautan pada kartu untuk membuka demo live MONETA dan kode sumbernya di GitHub.',
         ],
         en: [
-          'Slide 01 is MONETA, a personal finance dashboard with spending charts and natural Quick Chat logging.',
-          'Use the button below, arrow keys, or touch swipe to browse projects 01 through 03.',
+          'Project 01 is MONETA, a personal finance dashboard with spending charts and fast Quick Chat logging.',
+          'Use the button below or the card links to open the live MONETA demo and inspect its source code on GitHub.',
         ],
         fr: [
-          'La diapositive 01 présente MONETA, un tableau de bord financier avec graphiques et saisie rapide Quick Chat.',
-          'Utilise le bouton ci-dessous, les flèches du clavier ou le balayage tactile pour parcourir les projets 01 à 03.',
+          'Le projet 01 est MONETA, un tableau de bord financier avec graphiques et saisie rapide Quick Chat.',
+          'Utilise le bouton ci-dessous ou les liens de la carte pour ouvrir la démo en ligne de MONETA et voir son code sur GitHub.',
         ],
       },
       socials: {
@@ -491,9 +524,9 @@ export const PORTFOLIO_DATA = {
     },
     socialNotes: {
       email: {
-        id: `Email (${emailAddress}): jalur paling rapi buat kolaborasi atau keperluan formal. Klik langsung untuk kirim pesan.`,
-        en: `Email (${emailAddress}): cleanest channel for collaborations or formal inquiries. Click to send a message.`,
-        fr: `E-mail (${emailAddress}) : le meilleur canal pour collaborer ou écrire directement. Clique pour envoyer un message.`,
+        id: `Email (${emailAddress}): jalur paling rapi buat kolaborasi atau keperluan formal. Klik Kirim Email untuk buka aplikasi mail, atau salin alamatnya langsung.`,
+        en: `Email (${emailAddress}): cleanest channel for collaborations or inquiries. Click Send Email to open your mail app, or copy the address directly.`,
+        fr: `E-mail (${emailAddress}) : le canal le plus direct pour collaborer ou écrire. Clique sur Envoyer pour ouvrir ta messagerie, ou copie l’adresse directement.`,
       },
       github: {
         id: `GitHub (${SOSIAL.github.username}): tempat semua kode proyek seperti MONETA dan eksperimen web Syamil dipublikasikan.`,

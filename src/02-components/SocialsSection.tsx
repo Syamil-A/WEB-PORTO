@@ -219,8 +219,7 @@ export const SocialsSection = memo(function SocialsSection({
 
   const feedbackItem = copyFeedback
     ? PORTFOLIO_DATA.socialsSection.items.find(
-        (item): item is Extract<(typeof PORTFOLIO_DATA.socialsSection.items)[number], { kind: 'copy' }> =>
-          item.kind === 'copy' && item.id === copyFeedback.id
+        (item) => item.id === copyFeedback.id && Boolean(item.copyValue)
       )
     : null;
 
@@ -241,6 +240,85 @@ export const SocialsSection = memo(function SocialsSection({
         {PORTFOLIO_DATA.socialsSection.items.map((item) => {
           const isSpotlight = highlightedSocialId === item.id;
           const icon = SOCIAL_ICONS[item.id] ?? SOCIAL_ICONS.discord;
+          const handleMobileHide =
+            item.kind === 'link' && item.copyValue ? 'md:hidden' : 'sm:hidden';
+          const rowChrome = (
+            <>
+              <span aria-hidden="true" className="editorial-row-curtain pointer-events-none" />
+              <span aria-hidden="true" className="editorial-row-rule" />
+              <div className="relative z-10 flex min-w-0 items-center gap-4 sm:gap-6">
+                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-hairline/65 text-ink transition-colors duration-200 group-hover:border-accent-text group-hover:text-accent-text">
+                  {icon}
+                </span>
+                <div className="min-w-0">
+                  <p className="editorial-row-title font-display text-[clamp(1.65rem,3.6vw,2.75rem)] leading-[1.08] font-normal tracking-[-0.02em] text-ink">
+                    {item.label}
+                  </p>
+                  <p
+                    className={cn(
+                      'mt-1 truncate font-mono text-xs tracking-[0.02em] text-muted',
+                      handleMobileHide
+                    )}
+                  >
+                    {item.handle}
+                  </p>
+                </div>
+              </div>
+            </>
+          );
+
+          if (item.kind === 'link' && item.copyValue) {
+            const isMailto = item.href.startsWith('mailto:');
+            const copyValue = item.copyValue;
+            const isEmailCopied =
+              copyFeedback?.id === item.id && copyFeedback.status === 'copied';
+            const copyText = isEmailCopied
+              ? (item.copiedLabel?.[language] ?? 'Copied')
+              : (item.copyLabel?.[language] ?? 'Copy');
+
+            return (
+              <div
+                key={item.id}
+                data-spotlight={isSpotlight ? 'true' : 'false'}
+                className={cn(
+                  'editorial-social-row editorial-social-row-split group relative flex w-full flex-wrap items-center justify-between gap-4 border-b border-hairline/25 px-2 py-5 text-left md:flex-nowrap sm:px-4 sm:py-6',
+                  isSpotlight && 'editorial-social-row-spotlight'
+                )}
+              >
+                {rowChrome}
+
+                <div className="relative z-10 flex flex-wrap items-center gap-2 md:flex-nowrap sm:gap-3">
+                  <span className="hidden font-mono text-sm tracking-[0.02em] text-muted transition-colors duration-200 group-hover:text-ink md:mr-3 md:inline">
+                    {item.handle}
+                  </span>
+                  <a
+                    href={item.href}
+                    target={isMailto ? undefined : '_blank'}
+                    rel={isMailto ? undefined : 'noopener noreferrer'}
+                    aria-label={`${item.label} (${item.handle}) ${item.actionLabel[language]}`}
+                    className="roll-trigger folio-btn editorial-split-cta inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-accent-fill px-4 text-xs font-semibold text-on-accent hover:bg-accent-hover sm:px-5 sm:text-[13px]"
+                  >
+                    <RollingText text={item.actionLabel[language]} />
+                    {DIAGONAL_ARROW_ICON}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyItem(item.id, copyValue)}
+                    aria-label={`${copyText} ${item.handle}`}
+                    className={cn(
+                      'hit-44 roll-trigger folio-btn inline-flex min-h-[44px] min-w-[104px] items-center justify-center gap-2 rounded-[10px] border px-3.5 text-xs font-medium sm:px-4 sm:text-[13px]',
+                      isEmailCopied
+                        ? 'border-accent-fill bg-accent-fill font-semibold text-on-accent'
+                        : 'border-interactive text-ink hover:border-accent-text hover:text-accent-text'
+                    )}
+                  >
+                    {isEmailCopied ? CHECK_ICON : COPY_ICON}
+                    <RollingText text={copyText} />
+                  </button>
+                </div>
+              </div>
+            );
+          }
 
           if (item.kind === 'link') {
             const isMailto = item.href.startsWith('mailto:');
@@ -257,22 +335,7 @@ export const SocialsSection = memo(function SocialsSection({
                   isSpotlight && 'editorial-social-row-spotlight'
                 )}
               >
-                <span aria-hidden="true" className="editorial-row-curtain pointer-events-none" />
-                <span aria-hidden="true" className="editorial-row-rule" />
-
-                <div className="relative z-10 flex min-w-0 items-center gap-4 sm:gap-6">
-                  <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-hairline/65 text-ink transition-colors duration-200 group-hover:border-accent-text group-hover:text-accent-text">
-                    {icon}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="editorial-row-title font-display text-[clamp(1.65rem,3.6vw,2.75rem)] leading-[1.08] font-normal tracking-[-0.02em] text-ink">
-                      {item.label}
-                    </p>
-                    <p className="mt-1 truncate font-mono text-xs tracking-[0.02em] text-muted sm:hidden">
-                      {item.handle}
-                    </p>
-                  </div>
-                </div>
+                {rowChrome}
 
                 <div className="relative z-10 flex shrink-0 items-center gap-5 sm:gap-8">
                   <span className="hidden font-mono text-sm tracking-[0.02em] text-muted transition-colors duration-200 group-hover:text-ink sm:inline">
@@ -349,14 +412,14 @@ export const SocialsSection = memo(function SocialsSection({
         className="mt-4 min-h-[20px] text-xs font-medium text-accent-text"
       >
         {copyFeedback?.status === 'copied'
-          ? (feedbackItem?.copiedAnnouncement[language] ?? '')
+          ? (feedbackItem?.copiedAnnouncement?.[language] ?? '')
           : copyFeedback?.status === 'failed'
-            ? (feedbackItem?.failedLabel[language] ?? '')
+            ? (feedbackItem?.failedLabel?.[language] ?? '')
             : ''}
       </p>
 
       {/* Quiet editorial closing footer */}
-      <footer className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-hairline/25 pt-5 text-xs text-muted sm:mt-8 sm:pl-20 sm:pr-12">
+      <footer className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-hairline/25 pt-5 text-xs text-muted sm:mt-8 lg:pl-24 lg:pr-16">
         <span>{PORTFOLIO_DATA.socialsSection.footerCredit[language]}</span>
         <button
           type="button"

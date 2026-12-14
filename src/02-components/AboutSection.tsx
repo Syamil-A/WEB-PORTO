@@ -8,18 +8,28 @@ interface AboutSectionProps {
   highlightedSkill?: string | null;
 }
 
-type SkillFilter = 'core' | 'learning' | null;
+type SkillFilter = 'all' | 'core' | 'learning';
 
 export const AboutSection = memo(function AboutSection({
   language,
   isActive,
   highlightedSkill = null,
 }: AboutSectionProps) {
-  const [activeGroup, setActiveGroup] = useState<SkillFilter>(null);
+  const [activeGroup, setActiveGroup] = useState<SkillFilter>('all');
   const lines = PORTFOLIO_DATA.about.lines[language];
+  const allSkills = PORTFOLIO_DATA.about.skills;
+  const coreCount = allSkills.filter((skill) => skill.group === 'core').length;
+  const learningCount = allSkills.filter((skill) => skill.group === 'learning').length;
+
+  const visibleSkills =
+    activeGroup === 'all'
+      ? allSkills
+      : allSkills.filter(
+          (skill) => skill.group === activeGroup || skill.name === highlightedSkill
+        );
 
   const toggleGroup = (group: 'core' | 'learning') => {
-    setActiveGroup((current) => (current === group ? null : group));
+    setActiveGroup((current) => (current === group ? 'all' : group));
   };
 
   return (
@@ -80,21 +90,41 @@ export const AboutSection = memo(function AboutSection({
               <div
                 role="group"
                 aria-label={PORTFOLIO_DATA.about.skillsLegendAria[language]}
-                className="flex items-center gap-2"
+                className="flex flex-wrap items-center gap-2"
               >
+                <button
+                  type="button"
+                  aria-pressed={activeGroup === 'all'}
+                  onClick={() => setActiveGroup('all')}
+                  className={cn(
+                    'hit-44 inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-xs transition-colors duration-150 active:bg-surface',
+                    activeGroup === 'all'
+                      ? 'border-accent-text bg-surface font-medium text-ink'
+                      : 'border-interactive/75 bg-transparent text-muted hover:border-interactive hover:text-ink'
+                  )}
+                >
+                  <span>{PORTFOLIO_DATA.about.skillsLegendAll[language]}</span>
+                  <span className="tabular-nums text-[11px] text-muted">
+                    {allSkills.length}
+                  </span>
+                </button>
+
                 <button
                   type="button"
                   aria-pressed={activeGroup === 'core'}
                   onClick={() => toggleGroup('core')}
                   className={cn(
-                    'hit-44 inline-flex min-h-[28px] items-center gap-1.5 rounded-[6px] border px-2.5 py-1 text-xs transition-colors duration-150',
+                    'hit-44 inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-xs transition-colors duration-150 active:bg-surface',
                     activeGroup === 'core'
-                      ? 'border-accent-text bg-surface text-ink font-medium'
-                      : 'border-hairline/55 bg-transparent text-muted hover:border-interactive hover:text-ink'
+                      ? 'border-accent-text bg-surface font-medium text-ink'
+                      : 'border-interactive/75 bg-transparent text-muted hover:border-interactive hover:text-ink'
                   )}
                 >
-                  <span aria-hidden="true" className="size-1.5 rounded-full bg-hairline" />
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-interactive" />
                   <span>{PORTFOLIO_DATA.about.skillsLegendCore[language]}</span>
+                  <span className="tabular-nums text-[11px] text-muted">
+                    {coreCount}
+                  </span>
                 </button>
 
                 <button
@@ -102,35 +132,42 @@ export const AboutSection = memo(function AboutSection({
                   aria-pressed={activeGroup === 'learning'}
                   onClick={() => toggleGroup('learning')}
                   className={cn(
-                    'hit-44 inline-flex min-h-[28px] items-center gap-1.5 rounded-[6px] border px-2.5 py-1 text-xs transition-colors duration-150',
+                    'hit-44 inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-xs transition-colors duration-150 active:bg-surface',
                     activeGroup === 'learning'
-                      ? 'border-accent-text bg-accent-fill/[0.1] text-ink font-medium'
-                      : 'border-hairline/55 bg-transparent text-muted hover:border-accent-text hover:text-ink'
+                      ? 'border-accent-text bg-accent-fill/[0.1] font-medium text-ink'
+                      : 'border-interactive/75 bg-transparent text-muted hover:border-accent-text hover:text-ink'
                   )}
                 >
                   <span aria-hidden="true" className="size-1.5 rounded-full bg-accent-text" />
                   <span>{PORTFOLIO_DATA.about.skillsLegendLearning[language]}</span>
+                  <span className="tabular-nums text-[11px] text-muted">
+                    {learningCount}
+                  </span>
                 </button>
               </div>
             </div>
 
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {PORTFOLIO_DATA.about.skills.map((skill) => {
+            <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+              {PORTFOLIO_DATA.about.skillsCountStatus[language](visibleSkills.length)}
+            </p>
+
+            <ul
+              aria-label={PORTFOLIO_DATA.about.skillsTitle[language]}
+              className="mt-4 flex min-h-[84px] flex-wrap content-start gap-2 sm:min-h-[76px]"
+            >
+              {visibleSkills.map((skill) => {
                 const isSpotlight = highlightedSkill === skill.name;
-                const isDimmed =
-                  activeGroup !== null && !isSpotlight && skill.group !== activeGroup;
                 return (
                   <li
                     key={skill.name}
                     data-spotlight={isSpotlight ? 'true' : 'false'}
                     className={cn(
-                      'about-skill-chip inline-flex items-center gap-2 rounded-[6px] border px-3 py-1.5 font-mono text-[11px] tracking-[0.02em] transition-opacity duration-200 sm:text-xs',
+                      'about-skill-chip inline-flex items-center gap-2 rounded-[6px] border px-3 py-1.5 font-mono text-[11px] tracking-[0.02em] sm:text-xs',
                       isSpotlight
                         ? 'about-skill-chip-spotlight border-accent-fill bg-accent-fill text-on-accent'
                         : skill.group === 'learning'
                           ? 'border-accent-text/40 bg-accent-fill/[0.08] text-ink'
-                          : 'border-hairline/65 bg-surface/65 text-ink',
-                      isDimmed && 'opacity-40'
+                          : 'border-hairline/65 bg-surface/65 text-ink'
                     )}
                   >
                     <span

@@ -27,6 +27,7 @@ interface MascotCompanionProps {
   language: Language;
   isModalOpen: boolean;
   activeProject: ProjectItem;
+  totalProjects?: number;
   onHomeWave: () => void;
   onSpotlightSkill: (skillName: string | null) => void;
   onNextProject: () => void;
@@ -90,6 +91,8 @@ function gestureDuration(g: MascotGesture): number {
 }
 
 const SOCIAL_IDS = PORTFOLIO_DATA.socialsSection.items.map((item) => item.id);
+const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
+const LOADED_SPRITE_CACHE = new Map<string, HTMLImageElement>();
 
 function scheduleIdleTask(task: () => void, timeoutMs = 1200): () => void {
   if (typeof window === 'undefined') return () => {};
@@ -159,12 +162,13 @@ const ANGER_MARK_ICON = (
   </svg>
 );
 
-export const MascotCompanion = memo(function MascotCompanion({
+function MascotCompanionDesktop({
   activeSection,
   theme,
   language,
   isModalOpen,
   activeProject,
+  totalProjects = 1,
   onHomeWave,
   onSpotlightSkill,
   onNextProject,
@@ -204,7 +208,6 @@ export const MascotCompanion = memo(function MascotCompanion({
   const gestureRef = useRef<MascotGesture>('none');
   const isModalOpenRef = useRef(isModalOpen);
   const dragOffsetRef = useRef({ x: 0, y: 0 });
-  const preloadedThemesRef = useRef<Set<ThemeMode>>(new Set());
   const figureBtnRef = useRef<HTMLButtonElement | null>(null);
   const dragSessionRef = useRef<DragSession | null>(null);
   const suppressNextClickRef = useRef(false);
@@ -250,12 +253,10 @@ export const MascotCompanion = memo(function MascotCompanion({
     isModalOpenRef.current = isModalOpen;
   }, [isModalOpen]);
 
-  // Defer theme-matched sprite preloading to browser idle time so initial paint & hero assets stay uncontested (js-request-idle-callback)
+  // Preload only the active theme's 7 sprites on idle and retain Image refs to prevent GC re-fetches
   useEffect(() => {
-    const preloadThemeSprites = (targetTheme: ThemeMode) => {
-      if (preloadedThemesRef.current.has(targetTheme)) return;
-      preloadedThemesRef.current.add(targetTheme);
-      const pack = mascot.sprites[targetTheme];
+    const cancelPreload = scheduleIdleTask(() => {
+      const pack = mascot.sprites[theme];
       const urls = [
         pack.idle,
         pack.angry,
@@ -266,23 +267,20 @@ export const MascotCompanion = memo(function MascotCompanion({
         pack.cheer,
       ];
       for (let i = 0; i < urls.length; i += 1) {
+        const url = urls[i];
+        if (!url || LOADED_SPRITE_CACHE.has(url)) continue;
         const img = new Image();
-        img.src = urls[i];
+        img.decoding = 'async';
+        img.onerror = () => {
+          LOADED_SPRITE_CACHE.delete(url);
+        };
+        img.src = url;
+        LOADED_SPRITE_CACHE.set(url, img);
       }
-    };
-
-    const otherTheme: ThemeMode = theme === 'dark' ? 'light' : 'dark';
-    let cancelSecondary: (() => void) | null = null;
-    const cancelPrimary = scheduleIdleTask(() => {
-      preloadThemeSprites(theme);
-      cancelSecondary = scheduleIdleTask(() => {
-        preloadThemeSprites(otherTheme);
-      }, 3000);
     }, 1000);
 
     return () => {
-      cancelPrimary();
-      cancelSecondary?.();
+      cancelPreload();
     };
   }, [mascot.sprites, theme]);
 
@@ -517,6 +515,7 @@ export const MascotCompanion = memo(function MascotCompanion({
       clearGestureTimers();
       clearBlinkTimers();
       clearAmbientTimer();
+      clearSectionSpotlights();
       if (greetingTimerRef.current !== null) {
         window.clearTimeout(greetingTimerRef.current);
       }
@@ -535,6 +534,7 @@ export const MascotCompanion = memo(function MascotCompanion({
     clearCooldownTimers,
     clearGestureTimers,
     clearHoldTimer,
+    clearSectionSpotlights,
     clearSleepTimer,
     clearTiltDecayTimer,
     mascot.gestures.greeting,
@@ -1045,7 +1045,7 @@ export const MascotCompanion = memo(function MascotCompanion({
   })();
 
   const themeSprites = mascot.sprites[theme];
-  const activeSprite =
+  const candidateSprite =
     mood === 'angry'
       ? themeSprites.angry
       : mood === 'sleeping'
@@ -1061,6 +1061,7 @@ export const MascotCompanion = memo(function MascotCompanion({
               : isBlinking
                 ? themeSprites.sleep
                 : themeSprites.idle;
+  const activeSprite = candidateSprite || themeSprites.idle || '';
 
   const isCoolingDown = cdRemainingMs > 0 && cdTotalMs > 0;
   const cdRatio = isCoolingDown ? Math.max(0, Math.min(1, cdRemainingMs / cdTotalMs)) : 0;
@@ -1074,8 +1075,13 @@ export const MascotCompanion = memo(function MascotCompanion({
         : mascot.statusLabels.idle[language];
 
   const showBubble = bubbleOpen && !isModalOpen && !isDragging && Boolean(resolvedMessage);
+  const canSwitchProject = totalProjects > 1;
+  const canOpenProject = activeProject.status === 'published' && Boolean(activeProject.liveUrl);
   const showProjectActions =
-    activeSection === 'projects' && mood !== 'angry' && messageSource?.kind === 'project';
+    activeSection === 'projects' &&
+    mood !== 'angry' &&
+    messageSource?.kind === 'project' &&
+    (canSwitchProject || canOpenProject);
   const showSocialActions =
     activeSection === 'socials' && mood !== 'angry' && messageSource?.kind === 'social';
 
@@ -1223,24 +1229,28 @@ export const MascotCompanion = memo(function MascotCompanion({
           style={spriteWrapStyle}
           className="mascot-sprite-wrap relative block size-[72px] sm:size-24"
         >
-          <img
-            src={activeSprite}
-            alt=""
-            aria-hidden="true"
-            width={384}
-            height={384}
-            draggable={false}
-            className="mascot-sprite mascot-layer mascot-layer-body object-contain select-none"
-          />
-          <img
-            src={activeSprite}
-            alt=""
-            aria-hidden="true"
-            width={384}
-            height={384}
-            draggable={false}
-            className="mascot-sprite mascot-layer mascot-layer-head object-contain select-none"
-          />
+          {activeSprite.length > 0 ? (
+            <>
+              <img
+                src={activeSprite}
+                alt=""
+                aria-hidden="true"
+                width={384}
+                height={384}
+                draggable={false}
+                className="mascot-sprite mascot-layer mascot-layer-body object-contain select-none"
+              />
+              <img
+                src={activeSprite}
+                alt=""
+                aria-hidden="true"
+                width={384}
+                height={384}
+                draggable={false}
+                className="mascot-sprite mascot-layer mascot-layer-head object-contain select-none"
+              />
+            </>
+          ) : null}
         </span>
 
         <span aria-hidden="true" className="mascot-shadow" />
@@ -1294,21 +1304,23 @@ export const MascotCompanion = memo(function MascotCompanion({
           {/* Projects Section Quick Actions */}
           {showProjectActions ? (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onNextProject();
-                  triggerActionAnim('nod', 360);
-                  playGesture(mascot.gestures.nextProject);
-                  scheduleBubbleAutoHide(BUBBLE_HIDE_MS);
-                }}
-                className="hit-44 mascot-action-btn"
-              >
-                <span>{mascot.actions.nextProject[language]}</span>
-                {NEXT_ARROW_SMALL_ICON}
-              </button>
-              {activeProject.status === 'published' && activeProject.liveUrl ? (
+              {canSwitchProject ? (
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onNextProject();
+                    triggerActionAnim('nod', 360);
+                    playGesture(mascot.gestures.nextProject);
+                    scheduleBubbleAutoHide(BUBBLE_HIDE_MS);
+                  }}
+                  className="hit-44 mascot-action-btn"
+                >
+                  <span>{mascot.actions.nextProject[language]}</span>
+                  {NEXT_ARROW_SMALL_ICON}
+                </button>
+              ) : null}
+              {canOpenProject && activeProject.liveUrl ? (
                 <a
                   href={activeProject.liveUrl}
                   target="_blank"
@@ -1374,4 +1386,29 @@ export const MascotCompanion = memo(function MascotCompanion({
       ) : null}
     </aside>
   );
+}
+
+export const MascotCompanion = memo(function MascotCompanion(props: MascotCompanionProps) {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(DESKTOP_MEDIA_QUERY).matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mql = window.matchMedia(DESKTOP_MEDIA_QUERY);
+    setIsDesktop(mql.matches);
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsDesktop(event.matches);
+    };
+    mql.addEventListener('change', handleChange);
+    return () => mql.removeEventListener('change', handleChange);
+  }, []);
+
+  if (!isDesktop) return null;
+
+  return <MascotCompanionDesktop {...props} />;
 });

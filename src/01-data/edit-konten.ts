@@ -23,6 +23,11 @@ export interface PublishedProject {
   year: string;
   title: Record<Language, string>;
   summary: Record<Language, string>;
+  caseStudy?: {
+    problem: Record<Language, string>;
+    solution: Record<Language, string>;
+    result: Record<Language, string>;
+  };
   tags: Record<Language, string[]>;
   previewImage?: string;
   previewAlt?: Record<Language, string>;
@@ -36,9 +41,9 @@ export const PROFIL = {
   firstName: 'Ahsan',
   lastName: 'Syamil',
   role: {
-    id: 'Aspiring developer',
-    en: 'Aspiring developer',
-    fr: 'Développeur en devenir',
+    id: 'Frontend Developer · Antarmuka Web Interaktif',
+    en: 'Frontend Developer · Interactive Web Interfaces',
+    fr: 'Développeur Frontend · Interfaces Web Interactives',
   },
   statusRegion: {
     id: 'Indonesia',
@@ -119,7 +124,8 @@ export const PROFIL = {
   ],
 } as const;
 
-// Cara rilis Proyek 02/03: ubah status ke 'published', tambah year, previewImage, previewAlt, dan liveUrl (lihat contoh MONETA).
+// Tambahkan objek PublishedProject (atau ComingSoonProject) baru ke array ini saat proyek berikutnya siap dirilis.
+// Gunakan entri MONETA di bawah sebagai contoh struktur lengkap, termasuk field opsional caseStudy.
 export const PROYEK: ProjectItem[] = [
   {
     id: 'project-01',
@@ -131,6 +137,23 @@ export const PROYEK: ProjectItem[] = [
       id: 'Dashboard keuangan pribadi untuk mencatat transaksi, melihat grafik pengeluaran, target tabungan, dan mencatat cepat lewat Quick Chat.',
       en: 'Personal finance dashboard for tracking transactions, spending charts, savings goals, and fast entries via Quick Chat.',
       fr: 'Tableau de bord de finances personnelles pour suivre les transactions, les graphiques de dépenses, les objectifs d’épargne et la saisie rapide via Quick Chat.',
+    },
+    caseStudy: {
+      problem: {
+        id: 'Mencatat pengeluaran harian secara manual di spreadsheet terasa lambat dan merepotkan.',
+        en: 'Tracking daily expenses in manual spreadsheets is slow and tedious to keep up with.',
+        fr: 'Noter ses dépenses quotidiennes dans un tableur manuel est lent et pénible à tenir à jour.',
+      },
+      solution: {
+        id: 'Dibangun dengan Vanilla JS tanpa framework dan Quick Chat untuk mencatat transaksi dengan cepat.',
+        en: 'Built with zero-framework Vanilla JS and Quick Chat for fast transaction entry.',
+        fr: 'Développé en Vanilla JS sans framework avec Quick Chat pour saisir chaque transaction rapidement.',
+      },
+      result: {
+        id: 'Saldo otomatis seimbang dengan 3 grafik reaktif dan penyimpanan localStorage di tema gelap maupun terang.',
+        en: 'Live balanced accounting, 3 reactive charts, and localStorage persistence across Dark and Light themes.',
+        fr: 'Solde équilibré en direct, 3 graphiques réactifs et sauvegarde localStorage en mode sombre comme clair.',
+      },
     },
     tags: {
       id: ['HTML5', 'CSS3', 'Vanilla JS', 'Chart.js'],
@@ -145,40 +168,6 @@ export const PROYEK: ProjectItem[] = [
     },
     liveUrl: 'https://syamil-a.github.io/Moneta/',
     repoUrl: 'https://github.com/Syamil-A/Moneta',
-  },
-  {
-    id: 'project-02',
-    index: '02',
-    status: 'coming-soon',
-    title: { id: 'Proyek 02', en: 'Project 02', fr: 'Projet 02' },
-    summary: {
-      id: 'Sedang disiapkan. Pembaruan dan kode sumber akan dipublikasikan langsung di GitHub.',
-      en: 'Currently in preparation. Updates and source code will be published directly on GitHub.',
-      fr: 'En cours de préparation. Les nouveautés et le code source seront publiés directement sur GitHub.',
-    },
-    tags: {
-      id: ['Web', 'Segera Hadir'],
-      en: ['Web', 'Coming Soon'],
-      fr: ['Web', 'Bientôt'],
-    },
-    repoUrl: 'https://github.com/Syamil-A',
-  },
-  {
-    id: 'project-03',
-    index: '03',
-    status: 'coming-soon',
-    title: { id: 'Proyek 03', en: 'Project 03', fr: 'Projet 03' },
-    summary: {
-      id: 'Sedang disiapkan. Pembaruan dan kode sumber akan dipublikasikan langsung di GitHub.',
-      en: 'Currently in preparation. Updates and source code will be published directly on GitHub.',
-      fr: 'En cours de préparation. Les nouveautés et le code source seront publiés directement sur GitHub.',
-    },
-    tags: {
-      id: ['Web', 'Segera Hadir'],
-      en: ['Web', 'Coming Soon'],
-      fr: ['Web', 'Bientôt'],
-    },
-    repoUrl: 'https://github.com/Syamil-A',
   },
 ];
 
